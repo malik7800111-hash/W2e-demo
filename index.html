@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Watch-to-Earn Demo</title>
+<style>
+  :root{
+    --green:#2ecc71; --muted:#f2f5f7; --card:#ffffff;
+    --dark:#2b2b2b;
+  }
+  body{font-family:system-ui,Segoe UI,Roboto,'Noto Sans',sans-serif;
+       margin:0;background:linear-gradient(180deg,#f6faf9,#eef6f2);color:var(--dark);}
+  header{background:var(--green);padding:18px 16px;color:#fff;display:flex;align-items:center;gap:12px;}
+  header img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,0.25)}
+  .container{max-width:900px;margin:18px auto;padding:12px;}
+  .card{background:var(--card);border-radius:12px;padding:14px;box-shadow:0 6px 20px rgba(10,10,10,0.06);margin-bottom:14px}
+  h2{margin:6px 0 12px 0;color:#2b2b2b}
+  .row{display:flex;gap:12px;align-items:center}
+  .spacer{flex:1}
+  .badge{background:#e8fbee;color:var(--green);padding:6px 10px;border-radius:20px;font-weight:600}
+  .progress{height:12px;background:#e9f4ee;border-radius:999px;overflow:hidden}
+  .progress > i{display:block;height:100%;background:var(--green);width:0%}
+  button{background:var(--green);color:#fff;padding:10px 14px;border-radius:10px;border:0;font-weight:600;cursor:pointer}
+  button.ghost{background:transparent;color:var(--green);border:1px solid rgba(0,0,0,0.06)}
+  .small{font-size:13px;color:#6b6b6b}
+  .tasks-list{display:grid;gap:10px}
+  .task{border-radius:10px;padding:12px;border:1px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between}
+  .task .title{font-weight:700}
+  .center{text-align:center}
+  footer{position:fixed;left:0;right:0;bottom:12px;display:flex;justify-content:center;pointer-events:none}
+  .nav{background:var(--green);color:#fff;padding:10px 20px;border-radius:30px;display:flex;gap:18px;align-items:center;pointer-events:auto}
+  .muted{color:#888}
+  .alert{padding:8px;border-radius:8px;background:#fffbe6;border:1px solid #fff1b8;color:#7a5b00}
+</style>
+</head>
+<body>
+
+<header>
+  <img id="avatar" src="https://i.pravatar.cc/100?img=5" alt="avatar">
+  <div>
+    <div style="font-weight:800;font-size:18px" id="username">A.R Malik 🐾 BabyDoge PAWS</div>
+    <div class="small" id="balanceText">174.09 VET</div>
+  </div>
+  <div class="spacer"></div>
+  <div class="badge" id="dailyEarn">+0.00 / day</div>
+</header>
+
+<div class="container">
+  <div class="card">
+    <h2>Earn Rewards</h2>
+    <div class="small">Today's Ad Tasks</div>
+    <div style="display:flex;gap:14px;align-items:center;margin-top:10px">
+      <div style="min-width:220px">
+        <div class="small">Total Tasks</div>
+        <div style="font-weight:800;font-size:20px" id="totalTasks">20</div>
+      </div>
+      <div style="min-width:220px">
+        <div class="small">Completed</div>
+        <div style="font-weight:800;font-size:20px" id="completed">0</div>
+      </div>
+      <div style="min-width:220px">
+        <div class="small">Remaining</div>
+        <div style="font-weight:800;font-size:20px" id="remaining">20</div>
+      </div>
+    </div>
+
+    <div style="margin-top:12px">
+      <div class="progress"><i id="progBar"></i></div>
+      <div style="margin-top:8px;display:flex;align-items:center;gap:8px">
+        <button id="watchBtn">Watch Ad (Simulate)</button>
+        <button class="ghost" id="joinBtn">Join (Telegram)</button>
+        <div class="spacer"></div>
+        <div class="small muted">Ad reward: <strong id="rewardPer">2.00</strong> VET / ad</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div>
+        <div class="small">Balance</div>
+        <div style="font-weight:800;font-size:20px" id="balance">174.09 VET</div>
+      </div>
+      <div class="spacer"></div>
+      <button id="withdrawBtn">Withdraw</button>
+    </div>
+
+    <div style="margin-top:12px" id="withdrawSection" hidden>
+      <div class="small">Enter wallet / note (mock)</div>
+      <input id="withdrawAddr" placeholder="Wallet address or email" style="width:100%;padding:10px;margin-top:8px;border-radius:8px;border:1px solid #e8e8e8">
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button id="sendWithdraw">Send Withdraw Request</button>
+        <button class="ghost" id="cancelWithdraw">Cancel</button>
+      </div>
+    </div>
+    <div id="withdrawMsg" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Daily Tasks</h2>
+    <div class="tasks-list">
+      <div class="task">
+        <div>
+          <div class="title">Nexo Official</div>
+          <div class="small">Reward: <strong>2.00 VET</strong></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="ghost" onclick="alert('Open telegram mock')">Join ↗</button>
+          <button onclick="verifyTask('Nexo Official')">Verify ✓</button>
+        </div>
+      </div>
+
+      <div class="task">
+        <div>
+          <div class="title">NexoTGBot</div>
+          <div class="small">Reward: <strong>2.00 VET</strong></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="ghost" onclick="alert('Open telegram mock')">Join ↗</button>
+          <button onclick="verifyTask('NexoTGBot')">Verify ✓</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card center small">
+    यह एक डेमो frontend है — रीयल विज्ञापन, payout और backend के लिए server/API & ad network integration आवश्यक है।
+  </div>
+</div>
+
+<footer>
+  <div class="nav">
+    <div id="navHome">Home</div>
+    <div id="navEarn">Earn</div>
+    <div id="navWithdraw">Withdraw</div>
+    <div id="navProfile">Profile</div>
+  </div>
+</footer>
+
+<script>
+/*
+ Simple demo logic:
+ - totalAdsPerDay = 20
+ - each ad gives rewardPerAd (default 2.00)
+ - store in localStorage: balance, completedToday, lastResetDate
+ - simulate watching ad with a 6-second timer; on finish credit tokens
+*/
+
+const totalAdsPerDay = 20;
+const rewardPerAd = 2.00;
+
+const $ = id=>document.getElementById(id);
+
+function nowDateKey(){
+  const d = new Date();
+  return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate();
+}
+
+function loadState(){
+  const today = nowDateKey();
+  const st = JSON.parse(localStorage.getItem('w2e_state')||'{}');
+  if(st.lastDate !== today){
+    // reset daily counters
+    st.lastDate = today;
+    st.completed = 0;
+    st.dailyEarn = 0;
+    // keep balance across days
+    if(typeof st.balance !== 'number') st.balance = 174.09;
+  }
+  // ensure defaults
+  st.balance = typeof st.balance === 'number' ? st.balance : 174.09;
+  st.completed = st.completed || 0;
+  st.dailyEarn = st.dailyEarn || 0;
+  localStorage.setItem('w2e_state', JSON.stringify(st));
+  return st;
+}
+
+function saveState(st){
+  localStorage.setItem('w2e_state', JSON.stringify(st));
+  updateUI(st);
+}
+
+function updateUI(st){
+  $('totalTasks').innerText = totalAdsPerDay;
+  $('completed').innerText = st.completed;
+  $('remaining').innerText = Math.max(0,totalAdsPerDay - st.completed);
+  const pct = Math.min(100, (st.completed/totalAdsPerDay)*100 );
+  $('progBar').style.width = pct + '%';
+  $('balance').innerText = st.balance.toFixed(2) + ' VET';
+  $('balanceText').innerText = st.balance.toFixed(2) + ' VET';
+  $('dailyEarn').innerText = '+' + st.dailyEarn.toFixed(2) + ' / day';
+  $('rewardPer').innerText = rewardPerAd.toFixed(2);
+  if(st.completed >= totalAdsPerDay){
+    $('watchBtn').innerText = 'All tasks completed';
+    $('watchBtn').disabled = true;
+    $('watchBtn').style.opacity = '0.8';
+  } else {
+    $('watchBtn').disabled = false;
+    $('watchBtn').style.opacity = '1';
+    $('watchBtn').innerText = 'Watch Ad (Simulate)';
+  }
+}
+
+let state = loadState();
+updateUI(state);
+
+/* Watch ad simulation */
+$('watchBtn').addEventListener('click', ()=>{
+  state = loadState(); // refresh
+  if(state.completed >= totalAdsPerDay) return;
+  // disable button and show countdown
+  const btn = $('watchBtn');
+  btn.disabled = true;
+  let secs = 6; // simulate 6s ad
+  const orig = btn.innerText;
+  btn.innerText = 'Watching... ' + secs + 's';
+  const iv = setInterval(()=>{
+    secs--;
+    if(secs>0) btn.innerText = 'Watching... ' + secs + 's';
+    else {
+      clearInterval(iv);
+      // reward user
+      state.completed += 1;
+      state.balance = parseFloat((state.balance + rewardPerAd).toFixed(2));
+      state.dailyEarn = parseFloat((state.dailyEarn + rewardPerAd).toFixed(2));
+      saveState(state);
+      // quick congratulate
+      alert('Ad finished! You earned ' + rewardPerAd.toFixed(2) + ' VET');
+      btn.disabled = false;
+      updateUI(state);
+    }
+  }, 1000);
+});
+
+/* Withdraw UI */
+$('withdrawBtn').addEventListener('click', ()=>{
+  $('withdrawSection').hidden = false;
+});
+$('cancelWithdraw').addEventListener('click', ()=>{
+  $('withdrawSection').hidden = true;
+});
+$('sendWithdraw').addEventListener('click', ()=>{
+  const addr = $('withdrawAddr').value.trim();
+  if(!addr) return alert('कृपया wallet address डालें (mock).');
+  // mock: create a pending withdraw entry in localStorage
+  const w = JSON.parse(localStorage.getItem('w2e_withdraws')||'[]');
+  w.push({to:addr, amount: state.balance.toFixed(2), date: new Date().toISOString(), status:'pending'});
+  localStorage.setItem('w2e_withdraws', JSON.stringify(w));
+  $('withdrawMsg').innerHTML = '<div class="alert">Withdraw request भेज दिया गया (mock). ऑर्डर pending रखा गया।</div>';
+  // zero balance in demo (for UX)
+  state.balance = 0;
+  saveState(state);
+  $('withdrawSection').hidden = true;
+});
+
+/* Task verification (mock) */
+function verifyTask(taskName){
+  alert('Verify request sent for: ' + taskName + ' (mock). You can award manual tokens from admin in real app.)');
+}
+
+/* optional: expose reset for testing */
+window.resetDemo = function(){
+  localStorage.removeItem('w2e_state');
+  localStorage.removeItem('w2e_withdraws');
+  state = loadState();
+  updateUI(state);
+  alert('Demo reset.');
+}
+
+/* Daily reset check at midnight — reload when date changes */
+setInterval(()=>{
+  const st = loadState();
+  if(st.lastDate !== state.lastDate){
+    state = st;
+    updateUI(state);
+  }
+}, 60*1000);
+
+</script>
+</body>
+</html>
